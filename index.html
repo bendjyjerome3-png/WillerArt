@@ -1,143 +1,473 @@
-<!-- AJOU: akèy, animasyon, koreksyon. Kole tout sa anvan </body> -->
-<style>
-  #akey { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #111113; overflow: hidden; transition: opacity .6s, transform .6s, visibility .6s; }
-  #akey.soti { opacity: 0; transform: translateY(-40px); visibility: hidden; pointer-events: none; }
-  #akey i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); opacity: .32; animation: flote 9s ease-in-out infinite alternate; }
-  #akey i:nth-child(1) { background: #e5a93c; top: -25vmax; left: -20vmax; }
-  #akey i:nth-child(2) { background: #c2416b; bottom: -30vmax; right: -20vmax; animation-delay: -3s; }
-  #akey i:nth-child(3) { background: #2f7f8f; bottom: -35vmax; left: -15vmax; animation-delay: -6s; }
-  #akey h2 { position: relative; font: 700 clamp(2.4rem, 11vw, 5.5rem)/1.1 Georgia, serif; color: #f5f5f7; }
-  #akey h2 span { display: inline-block; animation: leve .7s cubic-bezier(.2,.8,.2,1) both; }
-  #akey p { position: relative; max-width: 30ch; margin: 14px 0 28px; color: #d4d4da; animation: leve .8s 1s both; }
-  #akey button { position: relative; padding: 14px 28px; font-size: 1rem; border-radius: 999px; animation: leve .8s 1.3s both; }
-  button, .btn-link { transition: transform .15s, filter .15s; }
-  button:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.12); }
-  button:not(:disabled):active { transform: scale(.96); }
-  .card { transition: transform .3s, box-shadow .3s, border-color .3s; }
-  .card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 16px 36px rgba(0,0,0,.45); }
-  .img-wrap img { transition: transform .6s; }
-  .card:hover .img-wrap img { transform: scale(1.07); }
-  .modal-bg.open .modal { animation: leve .35s both; }
-  .brand { cursor: pointer; }
-  @keyframes leve { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-  @keyframes flote { to { transform: translate(10vmax, 8vmax) scale(1.2); } }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-</style>
-<script>
-(() => {
-  // Kòd admin (pa afiche sou paj la; kode an Base64)
-  const _k = "V2lsbGVyMTRB";
-  const verifyAdminPin = (val) => {
-    try { return btoa(String(val ?? "").trim()) === _k; } catch { return false; }
-  };
-  window.verifyAdminPin = verifyAdminPin;
-
-  // 1. Tradiksyon san montre PIN lan
-  const tit = { en: "Admin panel", ht: "Pannèl Admin", fr: "Panneau Admin", es: "Panel Admin", pt: "Painel Admin" };
-  const sou = { en: "Art showcase and direct contact gallery.", ht: "Galeri atizay ak kontak dirèk.", fr: "Galerie d’art avec contact direct.", es: "Galería de arte con contacto directo.", pt: "Galeria de arte com contato direto." };
-  const antre = { en: "Enter the gallery", ht: "Antre nan galeri a", fr: "Entrer dans la galerie", es: "Entrar a la galería", pt: "Entrar na galeria" };
-
-  if (typeof I18N !== "undefined") {
-    for (const l in tit) {
-      if (I18N[l]) Object.assign(I18N[l], { admin: "Admin", adminHeading: tit[l], headerSub: sou[l] });
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boutik Mwen — Pwodwi & Kontak</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1f2430;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --wa: #22c55e;
+      --border: #2a303d;
     }
-    I18N.en.emptyGallery = "New artwork is coming soon.";
-    I18N.ht.emptyGallery = "Nouvo zèv yo ap vini talè.";
-    I18N.fr.emptyGallery = "De nouvelles œuvres arrivent bientôt.";
-    I18N.es.emptyGallery = "Pronto habrá nuevas obras.";
-    I18N.pt.emptyGallery = "Novas obras em breve.";
-  }
 
-  // 2. Pwoteksyon XSS san kase done admin
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const pwop = (a) => ({
-    ...a,
-    title: esc(a.title),
-    price: esc(a.price),
-    desc: esc(a.desc),
-    reviews: (a.reviews || []).map((r) => ({ ...r, author: esc(r.author), comment: esc(r.comment) })),
-  });
-  const san_danje = (fn, { escapeItems = true } = {}) => () => {
-    if (typeof fn !== "function") return;
-    const vre = typeof items !== "undefined" ? items : undefined;
-    const kontak = typeof savedContacts !== "undefined" ? savedContacts : undefined;
-    const moun = typeof user !== "undefined" ? user : undefined;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    if (escapeItems && Array.isArray(vre)) items = vre.map(pwop);
-    if (Array.isArray(kontak)) savedContacts = kontak.map((o) => ({ ...o, title: esc(o.title), price: esc(o.price) }));
-    if (moun && typeof moun === "object") user = { ...moun, name: esc(moun.name), email: esc(moun.email) };
-
-    try { fn(); } finally {
-      if (vre !== undefined) items = vre;
-      if (kontak !== undefined) savedContacts = kontak;
-      if (moun !== undefined) user = moun;
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-  };
-  if (typeof drawGallery === "function") drawGallery = san_danje(drawGallery, { escapeItems: true });
-  if (typeof drawAdmin === "function") drawAdmin = san_danje(drawAdmin, { escapeItems: false });
-  if (typeof drawAccount === "function") drawAccount = san_danje(drawAccount, { escapeItems: false });
 
-  // 3. Konfimasyon anvan efase
-  const konfim = {
-    en: { one: "Delete this item?", all: "Delete ALL items?" },
-    ht: { one: "Efase atik sa a?", all: "Efase TOUT atik yo?" },
-    fr: { one: "Supprimer cet élément ?", all: "Supprimer TOUS les éléments ?" },
-    es: { one: "¿Eliminar este artículo?", all: "¿Eliminar TODOS los artículos?" },
-    pt: { one: "Excluir este item?", all: "Excluir TODOS os itens?" },
-  };
-  if (typeof removeArt === "function") {
-    const efase = removeArt;
-    removeArt = (id) => {
-      const lang = typeof currentLang !== "undefined" ? currentLang : "en";
-      if (confirm((konfim[lang] || konfim.en).one)) efase(id);
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 21, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand h1 { font-size: 1.25rem; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover, .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    .btn-wa { background: var(--wa); color: #07210f; border-color: var(--wa); font-weight: 700; }
+    .btn-danger { background: #3b161a; border-color: #7f1d1d; color: #fecaca; }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .panel h2 { font-size: 1.1rem; margin-bottom: 14px; }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.85rem; color: var(--muted); }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      background: var(--card-2);
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .price { color: var(--accent); font-weight: 800; font-size: 1.05rem; }
+    .desc { color: var(--muted); font-size: 0.9rem; flex: 1; }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .card-actions .full { grid-column: 1 / -1; }
+
+    .contact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="shopTitle">Boutik Mwen</h1>
+      <p id="shopSubtitle">Achte pwodwi fasil — kontakte m dirèkteman</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="toggleFormBtn" class="btn-primary">+ Mete pwodwi</button>
+      <button type="button" id="toggleContactBtn">Kontak mwen</button>
+      <button type="button" id="exportBtn">Ekspòte JSON</button>
+      <label class="btn" for="importFile">Enpòte JSON</label>
+      <input type="file" id="importFile" accept="application/json" class="hidden" />
+    </div>
+  </header>
+
+  <main>
+    <!-- Paramèt kontak (WhatsApp, Nimewo, Gmail) -->
+    <section class="panel hidden" id="contactPanel">
+      <h2>Enfòmasyon kontak boutik la</h2>
+      <div class="grid-form">
+        <div class="field">
+          <label for="shopNameInput">Non boutik la</label>
+          <input id="shopNameInput" type="text" placeholder="Ex: JB-WORLD Shop" />
+        </div>
+        <div class="field">
+          <label for="waInput">Nimewo WhatsApp (ak endikatif peyi, san +)</label>
+          <input id="waInput" type="text" placeholder="Ex: 50937000000" />
+        </div>
+        <div class="field">
+          <label for="phoneInput">Nimewo telefòn pou rele</label>
+          <input id="phoneInput" type="text" placeholder="Ex: +509 3700 0000" />
+        </div>
+        <div class="field">
+          <label for="emailInput">Adrès Gmail</label>
+          <input id="emailInput" type="email" placeholder="Ex: boutik@gmail.com" />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button type="button" id="saveContactBtn" class="btn-primary">Anrejistre kontak</button>
+      </div>
+    </section>
+
+    <!-- Fòm ajoute pwodwi -->
+    <section class="panel hidden" id="addPanel">
+      <h2>Ajoute yon nouvo pwodwi</h2>
+      <form id="productForm">
+        <div class="grid-form">
+          <div class="field">
+            <label for="pTitle">Non pwodwi *</label>
+            <input id="pTitle" type="text" required placeholder="Ex: Kas Bluetooth" />
+          </div>
+          <div class="field">
+            <label for="pPrice">Pri *</label>
+            <input id="pPrice" type="text" required placeholder="Ex: 2,500 HTG oswa $25" />
+          </div>
+          <div class="field">
+            <label for="pImgUrl">Lyen foto (URL)</label>
+            <input id="pImgUrl" type="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="pImgFile">Oswa chwazi foto sou aparèy la</label>
+            <input id="pImgFile" type="file" accept="image/*" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label for="pDesc">Deskripsyon</label>
+          <textarea id="pDesc" placeholder="Detay pwodwi a, koulè, disponiblite..."></textarea>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px;">
+          <button type="submit" class="btn-primary">Pibliye pwodwi</button>
+          <button type="button" id="cancelFormBtn">Anile</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Ba rechèch ak kontak rapid -->
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Chèche yon pwodwi..." style="max-width:320px;" />
+      <div class="contact-bar" id="quickContactBar"></div>
+    </div>
+
+    <!-- Lis pwodwi -->
+    <section class="products" id="productsGrid"></section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "boutik_pwodwi_v1";
+    const CONTACT_KEY = "boutik_kontak_v1";
+
+    const defaultContact = {
+      shopName: "Boutik Mwen",
+      whatsapp: "50900000000",
+      phone: "+509 0000 0000",
+      email: "ou@gmail.com"
     };
-  }
-  if (typeof clearAllItems === "function") {
-    const efaseTout = clearAllItems;
-    clearAllItems = () => {
-      const lang = typeof currentLang !== "undefined" ? currentLang : "en";
-      if (confirm((konfim[lang] || konfim.en).all)) efaseTout();
-    };
-  }
 
-  // 4. Paj akèy
-  const akey = document.createElement("div");
-  akey.id = "akey";
-  akey.innerHTML = "<i></i><i></i><i></i><h2 aria-label='willerArt'>" +
-    [..."willerArt"].map((c, n) => `<span style="animation-delay:${n * 0.08}s">${c}</span>`).join("") +
-    "</h2><p></p><button type='button' class='btn-primary'></button>";
-  document.body.append(akey);
+    const defaultProducts = [
+      {
+        id: crypto.randomUUID(),
+        title: "Egzanp Pwodwi 1",
+        price: "$15",
+        desc: "Ranplase sa ak pwodwi reyèl ou yo. Klike sou WhatsApp pou kòmande.",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
 
-  const bouton = akey.querySelector("button");
-  const montre = () => {
-    const lang = typeof currentLang !== "undefined" ? currentLang : "en";
-    akey.querySelector("p").textContent = typeof t === "function" ? t("headerSub") : (sou[lang] || sou.en);
-    bouton.textContent = antre[lang] || antre.en;
-    akey.classList.remove("soti");
-  };
-  bouton.onclick = () => akey.classList.add("soti");
+    let contact = JSON.parse(localStorage.getItem(CONTACT_KEY)) || { ...defaultContact };
+    let products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...defaultProducts];
+    let uploadedImageDataUrl = "";
 
-  const brand = document.querySelector(".brand");
-  if (brand) brand.onclick = montre;
+    const el = (id) => document.getElementById(id);
 
-  // 5. Konekte login admin si gen yon fòm/modal ki ap tann PIN lan
-  window.openAdminWithPin = (onSuccess) => {
-    const pin = prompt("PIN Admin:");
-    if (pin === null) return false;
-    if (verifyAdminPin(pin)) {
-      if (typeof onSuccess === "function") onSuccess();
-      if (typeof drawAdmin === "function") drawAdmin();
-      return true;
+    function saveState() {
+      localStorage.setItem(CONTACT_KEY, JSON.stringify(contact));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
     }
-    alert("PIN pa kòrèk.");
-    return false;
-  };
 
-  // Kouri rann yo san bloke akèy la si gen yon ti erè
-  const safeCall = (fn) => { try { if (typeof fn === "function") fn(); } catch (e) { console.warn(e); } };
-  safeCall(applyLabels);
-  safeCall(drawAccount);
-  safeCall(drawGallery);
-  montre();
-})();
-</script>
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderContact() {
+      el("shopTitle").textContent = contact.shopName || "Boutik Mwen";
+      el("shopNameInput").value = contact.shopName || "";
+      el("waInput").value = contact.whatsapp || "";
+      el("phoneInput").value = contact.phone || "";
+      el("emailInput").value = contact.email || "";
+
+      const waClean = (contact.whatsapp || "").replace(/\D/g, "");
+      const telHref = contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, "")}` : "#";
+      const mailHref = contact.email ? `mailto:${encodeURIComponent(contact.email)}` : "#";
+      const waHref = waClean ? `https://wa.me/${waClean}` : "#";
+
+      el("quickContactBar").innerHTML = `
+        <a class="btn btn-wa" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" href="${telHref}">Rele: ${escapeHtml(contact.phone || "—")}</a>
+        <a class="btn" href="${mailHref}">Gmail: ${escapeHtml(contact.email || "—")}</a>
+      `;
+    }
+
+    function renderProducts() {
+      const q = el("searchInput").value.trim().toLowerCase();
+      const filtered = products.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          (p.desc || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        el("productsGrid").innerHTML = `<div class="empty">Pa gen pwodwi ki koresponn. Klike sou "+ Mete pwodwi" pou ajoute.</div>`;
+        return;
+      }
+
+      const waClean = (contact.whatsapp || "").replace(/\D/g, "");
+
+      el("productsGrid").innerHTML = filtered
+        .map((p) => {
+          const msg = encodeURIComponent(`Bonjou, mwen enterese achte: ${p.title} (${p.price})`);
+          const waUrl = waClean ? `https://wa.me/${waClean}?text=${msg}` : "#";
+          const mailUrl = contact.email
+            ? `mailto:${encodeURIComponent(contact.email)}?subject=${encodeURIComponent("Kòmand: " + p.title)}&body=${msg}`
+            : "#";
+          const imgSrc = p.image || "https://via.placeholder.com/600x400?text=Pa+gen+foto";
+
+          return `
+            <article class="card">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" />
+              <div class="card-body">
+                <h3>${escapeHtml(p.title)}</h3>
+                <div class="price">${escapeHtml(p.price)}</div>
+                <p class="desc">${escapeHtml(p.desc || "")}</p>
+                <div class="card-actions">
+                  <a class="btn btn-wa full" href="${waUrl}" target="_blank" rel="noopener">Achte sou WhatsApp</a>
+                  <a class="btn" href="${mailUrl}">Gmail</a>
+                  <button type="button" class="btn-danger" data-delete="${p.id}">Efase</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    el("toggleFormBtn").addEventListener("click", () => {
+      el("addPanel").classList.toggle("hidden");
+    });
+
+    el("cancelFormBtn").addEventListener("click", () => {
+      el("addPanel").classList.add("hidden");
+      el("productForm").reset();
+      uploadedImageDataUrl = "";
+    });
+
+    el("toggleContactBtn").addEventListener("click", () => {
+      el("contactPanel").classList.toggle("hidden");
+    });
+
+    el("saveContactBtn").addEventListener("click", () => {
+      contact = {
+        shopName: el("shopNameInput").value.trim() || "Boutik Mwen",
+        whatsapp: el("waInput").value.trim(),
+        phone: el("phoneInput").value.trim(),
+        email: el("emailInput").value.trim()
+      };
+      saveState();
+      renderContact();
+      renderProducts();
+      el("contactPanel").classList.add("hidden");
+    });
+
+    el("pImgFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedImageDataUrl = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    el("productForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = el("pTitle").value.trim();
+      const price = el("pPrice").value.trim();
+      const desc = el("pDesc").value.trim();
+      const url = el("pImgUrl").value.trim();
+
+      if (!title || !price) return;
+
+      products.unshift({
+        id: crypto.randomUUID(),
+        title,
+        price,
+        desc,
+        image: uploadedImageDataUrl || url
+      });
+
+      saveState();
+      renderProducts();
+      el("productForm").reset();
+      uploadedImageDataUrl = "";
+      el("addPanel").classList.add("hidden");
+    });
+
+    el("productsGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-delete]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-delete");
+      if (!confirm("Ou sèten ou vle efase pwodwi sa a?")) return;
+      products = products.filter((p) => p.id !== id);
+      saveState();
+      renderProducts();
+    });
+
+    el("searchInput").addEventListener("input", renderProducts);
+
+    el("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ contact, products }, null, 2)], {
+        type: "application/json"
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "boutik-pwodwi.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    el("importFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          if (data.contact) contact = { ...defaultContact, ...data.contact };
+          if (Array.isArray(data.products)) products = data.products;
+          saveState();
+          renderContact();
+          renderProducts();
+          alert("Enpòtasyon reyisi.");
+        } catch {
+          alert("Fichye JSON pa valid.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderContact();
+    renderProducts();
+  </script>
+</body>
+</html>
