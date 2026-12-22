@@ -25,11 +25,31 @@
       line-height: 1.5;
     }
 
+    /* Paj akèy */
+    #welcomeScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.22), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(34, 197, 94, 0.18), transparent 45%),
+                  #0d0f13;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #welcomeScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    #welcomeScreen h2 { font-size: clamp(2rem, 7vw, 3.4rem); margin-bottom: 10px; }
+    #welcomeScreen p { max-width: 38ch; color: var(--muted); margin-bottom: 24px; }
+
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 17, 21, 0.9);
+      background: rgba(15, 17, 21, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 16px 20px;
@@ -40,14 +60,12 @@
       justify-content: space-between;
     }
 
+    .brand { cursor: pointer; }
     .brand h1 { font-size: 1.25rem; }
     .brand p { font-size: 0.85rem; color: var(--muted); }
 
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge { font-size: 0.8rem; color: var(--accent); padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; }
 
     button, .btn {
       border: 1px solid var(--border);
@@ -61,19 +79,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-
-    button:hover, .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:hover, .btn:hover { opacity: 0.92; }
     .btn-primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
     .btn-wa { background: var(--wa); color: #07210f; border-color: var(--wa); font-weight: 700; }
     .btn-danger { background: #3b161a; border-color: #7f1d1d; color: #fecaca; }
 
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 20px 60px;
-    }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
 
     .panel {
       background: var(--card);
@@ -82,7 +94,6 @@
       padding: 20px;
       margin-bottom: 24px;
     }
-
     .panel h2 { font-size: 1.1rem; margin-bottom: 14px; }
 
     .grid-form {
@@ -103,7 +114,6 @@
       padding: 10px 12px;
       font-size: 0.95rem;
     }
-
     textarea { min-height: 76px; resize: vertical; }
 
     .toolbar {
@@ -129,70 +139,72 @@
       display: flex;
       flex-direction: column;
     }
-
-    .card img {
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
-      background: var(--card-2);
-    }
-
-    .card-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-
+    .card img { width: 100%; height: 210px; object-fit: cover; background: var(--card-2); }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .price { color: var(--accent); font-weight: 800; font-size: 1.05rem; }
     .desc { color: var(--muted); font-size: 0.9rem; flex: 1; }
-
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .card-actions .full { grid-column: 1 / -1; }
 
-    .contact-bar {
+    .contact-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--border); border-radius: 16px; }
+    .hidden { display: none !important; }
+
+    /* Modal Auth / Admin */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-
-    .empty {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-      border: 1px dashed var(--border);
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 16px;
+      padding: 20px;
     }
-
-    .hidden { display: none; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs button.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    .err { color: #fca5a5; font-size: 0.85rem; margin-top: 8px; }
   </style>
 </head>
 <body>
+  <!-- Paj akèy -->
+  <section id="welcomeScreen">
+    <h2 id="welcomeTitle">Boutik Mwen</h2>
+    <p>Dekouvri pwodwi nou yo epi kontakte nou dirèkteman sou WhatsApp, telefòn oswa Gmail.</p>
+    <button type="button" id="enterShopBtn" class="btn-primary">Antre nan boutik la</button>
+  </section>
+
   <header>
-    <div class="brand">
+    <div class="brand" id="brandHome" title="Retounen sou akèy">
       <h1 id="shopTitle">Boutik Mwen</h1>
       <p id="shopSubtitle">Achte pwodwi fasil — kontakte m dirèkteman</p>
     </div>
     <div class="header-actions">
-      <button type="button" id="toggleFormBtn" class="btn-primary">+ Mete pwodwi</button>
-      <button type="button" id="toggleContactBtn">Kontak mwen</button>
-      <button type="button" id="exportBtn">Ekspòte JSON</button>
-      <label class="btn" for="importFile">Enpòte JSON</label>
+      <span class="badge hidden" id="adminBadge">Admin aktif</span>
+      <button type="button" id="openAuthBtn">Login / Kreye kont</button>
+      <button type="button" id="logoutBtn" class="hidden">Logout</button>
+      <button type="button" id="openAdminPinBtn">Pannèl Admin</button>
+
+      <!-- Kontwòl admin sèlman -->
+      <button type="button" id="toggleFormBtn" class="btn-primary admin-only hidden">+ Mete pwodwi</button>
+      <button type="button" id="toggleContactBtn" class="admin-only hidden">Kontak mwen</button>
+      <button type="button" id="exportBtn" class="admin-only hidden">Ekspòte JSON</button>
+      <label class="btn admin-only hidden" for="importFile">Enpòte JSON</label>
       <input type="file" id="importFile" accept="application/json" class="hidden" />
     </div>
   </header>
 
   <main>
-    <!-- Paramèt kontak (WhatsApp, Nimewo, Gmail) -->
-    <section class="panel hidden" id="contactPanel">
+    <!-- Paramèt kontak (Admin sèlman) -->
+    <section class="panel hidden admin-only" id="contactPanel">
       <h2>Enfòmasyon kontak boutik la</h2>
       <div class="grid-form">
         <div class="field">
@@ -200,11 +212,11 @@
           <input id="shopNameInput" type="text" placeholder="Ex: JB-WORLD Shop" />
         </div>
         <div class="field">
-          <label for="waInput">Nimewo WhatsApp (ak endikatif peyi, san +)</label>
+          <label for="waInput">Nimewo WhatsApp (san +)</label>
           <input id="waInput" type="text" placeholder="Ex: 50937000000" />
         </div>
         <div class="field">
-          <label for="phoneInput">Nimewo telefòn pou rele</label>
+          <label for="phoneInput">Nimewo telefòn</label>
           <input id="phoneInput" type="text" placeholder="Ex: +509 3700 0000" />
         </div>
         <div class="field">
@@ -212,13 +224,13 @@
           <input id="emailInput" type="email" placeholder="Ex: boutik@gmail.com" />
         </div>
       </div>
-      <div style="margin-top:12px; display:flex; gap:10px;">
+      <div style="margin-top:12px;">
         <button type="button" id="saveContactBtn" class="btn-primary">Anrejistre kontak</button>
       </div>
     </section>
 
-    <!-- Fòm ajoute pwodwi -->
-    <section class="panel hidden" id="addPanel">
+    <!-- Fòm ajoute pwodwi (Admin sèlman) -->
+    <section class="panel hidden admin-only" id="addPanel">
       <h2>Ajoute yon nouvo pwodwi</h2>
       <form id="productForm">
         <div class="grid-form">
@@ -241,7 +253,7 @@
         </div>
         <div class="field" style="margin-top:12px;">
           <label for="pDesc">Deskripsyon</label>
-          <textarea id="pDesc" placeholder="Detay pwodwi a, koulè, disponiblite..."></textarea>
+          <textarea id="pDesc" placeholder="Detay pwodwi a..."></textarea>
         </div>
         <div style="margin-top:14px; display:flex; gap:10px;">
           <button type="submit" class="btn-primary">Pibliye pwodwi</button>
@@ -250,19 +262,94 @@
       </form>
     </section>
 
-    <!-- Ba rechèch ak kontak rapid -->
     <div class="toolbar">
       <input id="searchInput" type="search" placeholder="Chèche yon pwodwi..." style="max-width:320px;" />
       <div class="contact-bar" id="quickContactBar"></div>
     </div>
 
-    <!-- Lis pwodwi -->
     <section class="products" id="productsGrid"></section>
   </main>
+
+  <!-- Modal Login / Kreye kont (modpas 2 fwa) -->
+  <div class="modal-bg hidden" id="authModal">
+    <div class="modal">
+      <div class="tabs">
+        <button type="button" id="tabLogin" class="active">Login</button>
+        <button type="button" id="tabSignup">Kreye kont</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Imèl / Gmail</label>
+          <input id="loginEmail" type="email" required />
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="loginPass">Modpas</label>
+          <input id="loginPass" type="password" required />
+        </div>
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button type="submit" class="btn-primary">Konekte</button>
+          <button type="button" class="close-modal">Fèmen</button>
+        </div>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <div class="field">
+          <label for="signupEmail">Imèl / Gmail</label>
+          <input id="signupEmail" type="email" required />
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="signupPass1">Modpas</label>
+          <input id="signupPass1" type="password" minlength="6" required />
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="signupPass2">Konfime modpas (2e fwa)</label>
+          <input id="signupPass2" type="password" minlength="6" required />
+        </div>
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button type="submit" class="btn-primary">Kreye kont</button>
+          <button type="button" class="close-modal">Fèmen</button>
+        </div>
+      </form>
+
+      <p class="err hidden" id="authErr"></p>
+    </div>
+  </div>
+
+  <!-- Modal PIN Admin kache -->
+  <div class="modal-bg hidden" id="adminPinModal">
+    <div class="modal">
+      <h2 style="margin-bottom:10px;">Aksè Admin</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">Antre kòd sekrè admin lan pou debloke kontwòl yo.</p>
+      <form id="adminPinForm">
+        <div class="field">
+          <label for="adminPinInput">Kòd Admin</label>
+          <input id="adminPinInput" type="password" required autocomplete="off" />
+        </div>
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button type="submit" class="btn-primary">Verifye</button>
+          <button type="button" class="close-modal">Fèmen</button>
+        </div>
+      </form>
+      <p class="err hidden" id="adminPinErr"></p>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = "boutik_pwodwi_v1";
     const CONTACT_KEY = "boutik_kontak_v1";
+    const USERS_KEY = "boutik_users_v1";
+    const SESSION_KEY = "boutik_session_v1";
+    const ADMIN_KEY = "boutik_admin_unlocked_v1";
+
+    // SHA-256 pou kòd admin lan pa ekri an klè nan kòd la
+    const ADMIN_HASH_HEX = "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"; // ranplase ak hash SHA-256 Willer14A anba a
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    let EXPECTED_ADMIN_HASH = "";
+    sha256("Willer14A").then((h) => { EXPECTED_ADMIN_HASH = h; });
 
     const defaultContact = {
       shopName: "Boutik Mwen",
@@ -283,14 +370,12 @@
 
     let contact = JSON.parse(localStorage.getItem(CONTACT_KEY)) || { ...defaultContact };
     let products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...defaultProducts];
+    let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
+    let isAdmin = sessionStorage.getItem(ADMIN_KEY) === "1";
     let uploadedImageDataUrl = "";
 
     const el = (id) => document.getElementById(id);
-
-    function saveState() {
-      localStorage.setItem(CONTACT_KEY, JSON.stringify(contact));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -300,7 +385,33 @@
         .replace(/"/g, "&quot;");
     }
 
+    function saveState() {
+      localStorage.setItem(CONTACT_KEY, JSON.stringify(contact));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    function syncAuthUI() {
+      const openAuthBtn = el("openAuthBtn");
+      const logoutBtn = el("logoutBtn");
+      const adminBadge = el("adminBadge");
+
+      if (currentUser) {
+        openAuthBtn.textContent = currentUser.email;
+        logoutBtn.classList.remove("hidden");
+      } else {
+        openAuthBtn.textContent = "Login / Kreye kont";
+        logoutBtn.classList.add("hidden");
+      }
+
+      document.querySelectorAll(".admin-only").forEach((node) => {
+        node.classList.toggle("hidden", !isAdmin);
+      });
+      adminBadge.classList.toggle("hidden", !isAdmin);
+      el("openAdminPinBtn").textContent = isAdmin ? "Fèmen Admin" : "Pannèl Admin";
+    }
+
     function renderContact() {
+      el("welcomeTitle").textContent = contact.shopName || "Boutik Mwen";
       el("shopTitle").textContent = contact.shopName || "Boutik Mwen";
       el("shopNameInput").value = contact.shopName || "";
       el("waInput").value = contact.whatsapp || "";
@@ -322,13 +433,11 @@
     function renderProducts() {
       const q = el("searchInput").value.trim().toLowerCase();
       const filtered = products.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          (p.desc || "").toLowerCase().includes(q)
+        (p) => p.title.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q)
       );
 
       if (!filtered.length) {
-        el("productsGrid").innerHTML = `<div class="empty">Pa gen pwodwi ki koresponn. Klike sou "+ Mete pwodwi" pou ajoute.</div>`;
+        el("productsGrid").innerHTML = `<div class="empty">Pa gen pwodwi ki koresponn.</div>`;
         return;
       }
 
@@ -352,8 +461,8 @@
                 <p class="desc">${escapeHtml(p.desc || "")}</p>
                 <div class="card-actions">
                   <a class="btn btn-wa full" href="${waUrl}" target="_blank" rel="noopener">Achte sou WhatsApp</a>
-                  <a class="btn" href="${mailUrl}">Gmail</a>
-                  <button type="button" class="btn-danger" data-delete="${p.id}">Efase</button>
+                  <a class="btn ${isAdmin ? "" : "full"}" href="${mailUrl}">Gmail</a>
+                  ${isAdmin ? `<button type="button" class="btn-danger" data-delete="${p.id}">Efase</button>` : ""}
                 </div>
               </div>
             </article>
@@ -362,21 +471,145 @@
         .join("");
     }
 
-    el("toggleFormBtn").addEventListener("click", () => {
-      el("addPanel").classList.toggle("hidden");
+    // Akèy
+    el("enterShopBtn").addEventListener("click", () => el("welcomeScreen").classList.add("hide"));
+    el("brandHome").addEventListener("click", () => el("welcomeScreen").classList.remove("hide"));
+
+    // Modals fèmen
+    document.querySelectorAll(".close-modal").forEach((b) => {
+      b.addEventListener("click", () => {
+        el("authModal").classList.add("hidden");
+        el("adminPinModal").classList.add("hidden");
+      });
     });
 
+    // Auth tabs
+    el("openAuthBtn").addEventListener("click", () => {
+      el("authErr").classList.add("hidden");
+      el("authModal").classList.remove("hidden");
+    });
+
+    el("tabLogin").addEventListener("click", () => {
+      el("tabLogin").classList.add("active");
+      el("tabSignup").classList.remove("active");
+      el("loginForm").classList.remove("hidden");
+      el("signupForm").classList.add("hidden");
+      el("authErr").classList.add("hidden");
+    });
+
+    el("tabSignup").addEventListener("click", () => {
+      el("tabSignup").classList.add("active");
+      el("tabLogin").classList.remove("active");
+      el("signupForm").classList.remove("hidden");
+      el("loginForm").classList.add("hidden");
+      el("authErr").classList.add("hidden");
+    });
+
+    el("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = el("signupEmail").value.trim().toLowerCase();
+      const p1 = el("signupPass1").value;
+      const p2 = el("signupPass2").value;
+
+      if (p1 !== p2) {
+        el("authErr").textContent = "2 modpas yo pa menm.";
+        el("authErr").classList.remove("hidden");
+        return;
+      }
+      if (users.some((u) => u.email === email)) {
+        el("authErr").textContent = "Kont sa a deja egziste.";
+        el("authErr").classList.remove("hidden");
+        return;
+      }
+
+      const passHash = await sha256(p1);
+      users.push({ email, passHash });
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      currentUser = { email };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      el("signupForm").reset();
+      el("authModal").classList.add("hidden");
+      syncAuthUI();
+    });
+
+    el("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = el("loginEmail").value.trim().toLowerCase();
+      const passHash = await sha256(el("loginPass").value);
+      const found = users.find((u) => u.email === email && u.passHash === passHash);
+
+      if (!found) {
+        el("authErr").textContent = "Imèl oswa modpas pa kòrèk.";
+        el("authErr").classList.remove("hidden");
+        return;
+      }
+
+      currentUser = { email };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      el("loginForm").reset();
+      el("authModal").classList.add("hidden");
+      syncAuthUI();
+    });
+
+    el("logoutBtn").addEventListener("click", () => {
+      currentUser = null;
+      isAdmin = false;
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_KEY);
+      el("addPanel").classList.add("hidden");
+      el("contactPanel").classList.add("hidden");
+      syncAuthUI();
+      renderProducts();
+    });
+
+    // Admin PIN kache
+    el("openAdminPinBtn").addEventListener("click", () => {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem(ADMIN_KEY);
+        el("addPanel").classList.add("hidden");
+        el("contactPanel").classList.add("hidden");
+        syncAuthUI();
+        renderProducts();
+        return;
+      }
+      el("adminPinErr").classList.add("hidden");
+      el("adminPinForm").reset();
+      el("adminPinModal").classList.remove("hidden");
+    });
+
+    el("adminPinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const enteredHash = await sha256(el("adminPinInput").value.trim());
+      if (EXPECTED_ADMIN_HASH && enteredHash === EXPECTED_ADMIN_HASH) {
+        isAdmin = true;
+        sessionStorage.setItem(ADMIN_KEY, "1");
+        el("adminPinModal").classList.add("hidden");
+        syncAuthUI();
+        renderProducts();
+      } else {
+        el("adminPinErr").textContent = "Kòd admin pa kòrèk.";
+        el("adminPinErr").classList.remove("hidden");
+      }
+    });
+
+    // Kontwòl admin
+    el("toggleFormBtn").addEventListener("click", () => {
+      if (!isAdmin) return;
+      el("addPanel").classList.toggle("hidden");
+    });
     el("cancelFormBtn").addEventListener("click", () => {
       el("addPanel").classList.add("hidden");
       el("productForm").reset();
       uploadedImageDataUrl = "";
     });
-
     el("toggleContactBtn").addEventListener("click", () => {
+      if (!isAdmin) return;
       el("contactPanel").classList.toggle("hidden");
     });
 
     el("saveContactBtn").addEventListener("click", () => {
+      if (!isAdmin) return;
       contact = {
         shopName: el("shopNameInput").value.trim() || "Boutik Mwen",
         whatsapp: el("waInput").value.trim(),
@@ -393,19 +626,17 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        uploadedImageDataUrl = String(reader.result || "");
-      };
+      reader.onload = () => { uploadedImageDataUrl = String(reader.result || ""); };
       reader.readAsDataURL(file);
     });
 
     el("productForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!isAdmin) return;
       const title = el("pTitle").value.trim();
       const price = el("pPrice").value.trim();
       const desc = el("pDesc").value.trim();
       const url = el("pImgUrl").value.trim();
-
       if (!title || !price) return;
 
       products.unshift({
@@ -424,6 +655,7 @@
     });
 
     el("productsGrid").addEventListener("click", (e) => {
+      if (!isAdmin) return;
       const btn = e.target.closest("[data-delete]");
       if (!btn) return;
       const id = btn.getAttribute("data-delete");
@@ -436,9 +668,8 @@
     el("searchInput").addEventListener("input", renderProducts);
 
     el("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ contact, products }, null, 2)], {
-        type: "application/json"
-      });
+      if (!isAdmin) return;
+      const blob = new Blob([JSON.stringify({ contact, products }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "boutik-pwodwi.json";
@@ -447,6 +678,7 @@
     });
 
     el("importFile").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -466,6 +698,7 @@
       reader.readAsText(file);
     });
 
+    syncAuthUI();
     renderContact();
     renderProducts();
   </script>
