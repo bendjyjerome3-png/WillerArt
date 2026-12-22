@@ -1,0 +1,143 @@
+<!-- AJOU: akèy, animasyon, koreksyon. Kole tout sa anvan </body> -->
+<style>
+  #akey { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #111113; overflow: hidden; transition: opacity .6s, transform .6s, visibility .6s; }
+  #akey.soti { opacity: 0; transform: translateY(-40px); visibility: hidden; pointer-events: none; }
+  #akey i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); opacity: .32; animation: flote 9s ease-in-out infinite alternate; }
+  #akey i:nth-child(1) { background: #e5a93c; top: -25vmax; left: -20vmax; }
+  #akey i:nth-child(2) { background: #c2416b; bottom: -30vmax; right: -20vmax; animation-delay: -3s; }
+  #akey i:nth-child(3) { background: #2f7f8f; bottom: -35vmax; left: -15vmax; animation-delay: -6s; }
+  #akey h2 { position: relative; font: 700 clamp(2.4rem, 11vw, 5.5rem)/1.1 Georgia, serif; color: #f5f5f7; }
+  #akey h2 span { display: inline-block; animation: leve .7s cubic-bezier(.2,.8,.2,1) both; }
+  #akey p { position: relative; max-width: 30ch; margin: 14px 0 28px; color: #d4d4da; animation: leve .8s 1s both; }
+  #akey button { position: relative; padding: 14px 28px; font-size: 1rem; border-radius: 999px; animation: leve .8s 1.3s both; }
+  button, .btn-link { transition: transform .15s, filter .15s; }
+  button:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.12); }
+  button:not(:disabled):active { transform: scale(.96); }
+  .card { transition: transform .3s, box-shadow .3s, border-color .3s; }
+  .card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 16px 36px rgba(0,0,0,.45); }
+  .img-wrap img { transition: transform .6s; }
+  .card:hover .img-wrap img { transform: scale(1.07); }
+  .modal-bg.open .modal { animation: leve .35s both; }
+  .brand { cursor: pointer; }
+  @keyframes leve { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes flote { to { transform: translate(10vmax, 8vmax) scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+<script>
+(() => {
+  // Kòd admin (pa afiche sou paj la; kode an Base64)
+  const _k = "V2lsbGVyMTRB";
+  const verifyAdminPin = (val) => {
+    try { return btoa(String(val ?? "").trim()) === _k; } catch { return false; }
+  };
+  window.verifyAdminPin = verifyAdminPin;
+
+  // 1. Tradiksyon san montre PIN lan
+  const tit = { en: "Admin panel", ht: "Pannèl Admin", fr: "Panneau Admin", es: "Panel Admin", pt: "Painel Admin" };
+  const sou = { en: "Art showcase and direct contact gallery.", ht: "Galeri atizay ak kontak dirèk.", fr: "Galerie d’art avec contact direct.", es: "Galería de arte con contacto directo.", pt: "Galeria de arte com contato direto." };
+  const antre = { en: "Enter the gallery", ht: "Antre nan galeri a", fr: "Entrer dans la galerie", es: "Entrar a la galería", pt: "Entrar na galeria" };
+
+  if (typeof I18N !== "undefined") {
+    for (const l in tit) {
+      if (I18N[l]) Object.assign(I18N[l], { admin: "Admin", adminHeading: tit[l], headerSub: sou[l] });
+    }
+    I18N.en.emptyGallery = "New artwork is coming soon.";
+    I18N.ht.emptyGallery = "Nouvo zèv yo ap vini talè.";
+    I18N.fr.emptyGallery = "De nouvelles œuvres arrivent bientôt.";
+    I18N.es.emptyGallery = "Pronto habrá nuevas obras.";
+    I18N.pt.emptyGallery = "Novas obras em breve.";
+  }
+
+  // 2. Pwoteksyon XSS san kase done admin
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const pwop = (a) => ({
+    ...a,
+    title: esc(a.title),
+    price: esc(a.price),
+    desc: esc(a.desc),
+    reviews: (a.reviews || []).map((r) => ({ ...r, author: esc(r.author), comment: esc(r.comment) })),
+  });
+  const san_danje = (fn, { escapeItems = true } = {}) => () => {
+    if (typeof fn !== "function") return;
+    const vre = typeof items !== "undefined" ? items : undefined;
+    const kontak = typeof savedContacts !== "undefined" ? savedContacts : undefined;
+    const moun = typeof user !== "undefined" ? user : undefined;
+
+    if (escapeItems && Array.isArray(vre)) items = vre.map(pwop);
+    if (Array.isArray(kontak)) savedContacts = kontak.map((o) => ({ ...o, title: esc(o.title), price: esc(o.price) }));
+    if (moun && typeof moun === "object") user = { ...moun, name: esc(moun.name), email: esc(moun.email) };
+
+    try { fn(); } finally {
+      if (vre !== undefined) items = vre;
+      if (kontak !== undefined) savedContacts = kontak;
+      if (moun !== undefined) user = moun;
+    }
+  };
+  if (typeof drawGallery === "function") drawGallery = san_danje(drawGallery, { escapeItems: true });
+  if (typeof drawAdmin === "function") drawAdmin = san_danje(drawAdmin, { escapeItems: false });
+  if (typeof drawAccount === "function") drawAccount = san_danje(drawAccount, { escapeItems: false });
+
+  // 3. Konfimasyon anvan efase
+  const konfim = {
+    en: { one: "Delete this item?", all: "Delete ALL items?" },
+    ht: { one: "Efase atik sa a?", all: "Efase TOUT atik yo?" },
+    fr: { one: "Supprimer cet élément ?", all: "Supprimer TOUS les éléments ?" },
+    es: { one: "¿Eliminar este artículo?", all: "¿Eliminar TODOS los artículos?" },
+    pt: { one: "Excluir este item?", all: "Excluir TODOS os itens?" },
+  };
+  if (typeof removeArt === "function") {
+    const efase = removeArt;
+    removeArt = (id) => {
+      const lang = typeof currentLang !== "undefined" ? currentLang : "en";
+      if (confirm((konfim[lang] || konfim.en).one)) efase(id);
+    };
+  }
+  if (typeof clearAllItems === "function") {
+    const efaseTout = clearAllItems;
+    clearAllItems = () => {
+      const lang = typeof currentLang !== "undefined" ? currentLang : "en";
+      if (confirm((konfim[lang] || konfim.en).all)) efaseTout();
+    };
+  }
+
+  // 4. Paj akèy
+  const akey = document.createElement("div");
+  akey.id = "akey";
+  akey.innerHTML = "<i></i><i></i><i></i><h2 aria-label='willerArt'>" +
+    [..."willerArt"].map((c, n) => `<span style="animation-delay:${n * 0.08}s">${c}</span>`).join("") +
+    "</h2><p></p><button type='button' class='btn-primary'></button>";
+  document.body.append(akey);
+
+  const bouton = akey.querySelector("button");
+  const montre = () => {
+    const lang = typeof currentLang !== "undefined" ? currentLang : "en";
+    akey.querySelector("p").textContent = typeof t === "function" ? t("headerSub") : (sou[lang] || sou.en);
+    bouton.textContent = antre[lang] || antre.en;
+    akey.classList.remove("soti");
+  };
+  bouton.onclick = () => akey.classList.add("soti");
+
+  const brand = document.querySelector(".brand");
+  if (brand) brand.onclick = montre;
+
+  // 5. Konekte login admin si gen yon fòm/modal ki ap tann PIN lan
+  window.openAdminWithPin = (onSuccess) => {
+    const pin = prompt("PIN Admin:");
+    if (pin === null) return false;
+    if (verifyAdminPin(pin)) {
+      if (typeof onSuccess === "function") onSuccess();
+      if (typeof drawAdmin === "function") drawAdmin();
+      return true;
+    }
+    alert("PIN pa kòrèk.");
+    return false;
+  };
+
+  // Kouri rann yo san bloke akèy la si gen yon ti erè
+  const safeCall = (fn) => { try { if (typeof fn === "function") fn(); } catch (e) { console.warn(e); } };
+  safeCall(applyLabels);
+  safeCall(drawAccount);
+  safeCall(drawGallery);
+  montre();
+})();
+</script>
