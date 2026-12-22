@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Boutik Mwen — Pwodwi & Kontak</title>
+  <title>WillerArt — Pwodwi & Kontak</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -61,7 +61,7 @@
     }
 
     .brand { cursor: pointer; }
-    .brand h1 { font-size: 1.25rem; }
+    .brand h1 { font-size: 1.25rem; user-select: none; }
     .brand p { font-size: 0.85rem; color: var(--muted); }
 
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -177,14 +177,14 @@
 <body>
   <!-- Paj akèy -->
   <section id="welcomeScreen">
-    <h2 id="welcomeTitle">Boutik Mwen</h2>
+    <h2 id="welcomeTitle">WillerArt</h2>
     <p>Dekouvri pwodwi nou yo epi kontakte nou dirèkteman sou WhatsApp, telefòn oswa Gmail.</p>
     <button type="button" id="enterShopBtn" class="btn-primary">Antre nan boutik la</button>
   </section>
 
   <header>
     <div class="brand" id="brandHome" title="Retounen sou akèy">
-      <h1 id="shopTitle">Boutik Mwen</h1>
+      <h1 id="shopTitle">WillerArt</h1>
       <p id="shopSubtitle">Achte pwodwi fasil — kontakte m dirèkteman</p>
     </div>
     <div class="header-actions">
@@ -208,7 +208,7 @@
       <div class="grid-form">
         <div class="field">
           <label for="shopNameInput">Non boutik la</label>
-          <input id="shopNameInput" type="text" placeholder="Ex: JB-WORLD Shop" />
+          <input id="shopNameInput" type="text" placeholder="Ex: WillerArt" />
         </div>
         <div class="field">
           <label for="waInput">Nimewo WhatsApp (san +)</label>
@@ -334,372 +334,6 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "boutik_pwodwi_v1";
-    const CONTACT_KEY = "boutik_kontak_v1";
-    const USERS_KEY = "boutik_users_v1";
-    const SESSION_KEY = "boutik_session_v1";
-    const ADMIN_KEY = "boutik_admin_unlocked_v1";
-
-    // SHA-256 pou kòd admin lan pa ekri an klè nan kòd la
-    const ADMIN_HASH_HEX = "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"; // ranplase ak hash SHA-256 Willer14A anba a
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-    let EXPECTED_ADMIN_HASH = "";
-    sha256("Willer14A").then((h) => { EXPECTED_ADMIN_HASH = h; });
-
-    const defaultContact = {
-      shopName: "Boutik Mwen",
-      whatsapp: "50900000000",
-      phone: "+509 0000 0000",
-      email: "ou@gmail.com"
-    };
-
-    const defaultProducts = [
-      {
-        id: crypto.randomUUID(),
-        title: "Egzanp Pwodwi 1",
-        price: "$15",
-        desc: "Ranplase sa ak pwodwi reyèl ou yo. Klike sou WhatsApp pou kòmande.",
-        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
-      }
-    ];
-
-    let contact = JSON.parse(localStorage.getItem(CONTACT_KEY)) || { ...defaultContact };
-    let products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...defaultProducts];
-    let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
-    let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
-    let isAdmin = sessionStorage.getItem(ADMIN_KEY) === "1";
-    let uploadedImageDataUrl = "";
-
-    const el = (id) => document.getElementById(id);
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function saveState() {
-      localStorage.setItem(CONTACT_KEY, JSON.stringify(contact));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-    }
-
-    function syncAuthUI() {
-      const openAuthBtn = el("openAuthBtn");
-      const logoutBtn = el("logoutBtn");
-      const adminBadge = el("adminBadge");
-
-      if (currentUser) {
-        openAuthBtn.textContent = currentUser.email;
-        logoutBtn.classList.remove("hidden");
-      } else {
-        openAuthBtn.textContent = "Login / Kreye kont";
-        logoutBtn.classList.add("hidden");
-      }
-
-      document.querySelectorAll(".admin-only").forEach((node) => {
-        node.classList.toggle("hidden", !isAdmin);
-      });
-      adminBadge.classList.toggle("hidden", !isAdmin);
-      el("openAdminPinBtn").textContent = isAdmin ? "Fèmen Admin" : "Pannèl Admin";
-    }
-
-    function renderContact() {
-      el("welcomeTitle").textContent = contact.shopName || "Boutik Mwen";
-      el("shopTitle").textContent = contact.shopName || "Boutik Mwen";
-      el("shopNameInput").value = contact.shopName || "";
-      el("waInput").value = contact.whatsapp || "";
-      el("phoneInput").value = contact.phone || "";
-      el("emailInput").value = contact.email || "";
-
-      const waClean = (contact.whatsapp || "").replace(/\D/g, "");
-      const telHref = contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, "")}` : "#";
-      const mailHref = contact.email ? `mailto:${encodeURIComponent(contact.email)}` : "#";
-      const waHref = waClean ? `https://wa.me/${waClean}` : "#";
-
-      el("quickContactBar").innerHTML = `
-        <a class="btn btn-wa" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="btn" href="${telHref}">Rele: ${escapeHtml(contact.phone || "—")}</a>
-        <a class="btn" href="${mailHref}">Gmail: ${escapeHtml(contact.email || "—")}</a>
-      `;
-    }
-
-    function renderProducts() {
-      const q = el("searchInput").value.trim().toLowerCase();
-      const filtered = products.filter(
-        (p) => p.title.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q)
-      );
-
-      if (!filtered.length) {
-        el("productsGrid").innerHTML = `<div class="empty">Pa gen pwodwi ki koresponn.</div>`;
-        return;
-      }
-
-      const waClean = (contact.whatsapp || "").replace(/\D/g, "");
-
-      el("productsGrid").innerHTML = filtered
-        .map((p) => {
-          const msg = encodeURIComponent(`Bonjou, mwen enterese achte: ${p.title} (${p.price})`);
-          const waUrl = waClean ? `https://wa.me/${waClean}?text=${msg}` : "#";
-          const mailUrl = contact.email
-            ? `mailto:${encodeURIComponent(contact.email)}?subject=${encodeURIComponent("Kòmand: " + p.title)}&body=${msg}`
-            : "#";
-          const imgSrc = p.image || "https://via.placeholder.com/600x400?text=Pa+gen+foto";
-
-          return `
-            <article class="card">
-              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" />
-              <div class="card-body">
-                <h3>${escapeHtml(p.title)}</h3>
-                <div class="price">${escapeHtml(p.price)}</div>
-                <p class="desc">${escapeHtml(p.desc || "")}</p>
-                <div class="card-actions">
-                  <a class="btn btn-wa full" href="${waUrl}" target="_blank" rel="noopener">Achte sou WhatsApp</a>
-                  <a class="btn ${isAdmin ? "" : "full"}" href="${mailUrl}">Gmail</a>
-                  ${isAdmin ? `<button type="button" class="btn-danger" data-delete="${p.id}">Efase</button>` : ""}
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-    }
-
-    // Akèy
-    el("enterShopBtn").addEventListener("click", () => el("welcomeScreen").classList.add("hide"));
-    el("brandHome").addEventListener("click", () => el("welcomeScreen").classList.remove("hide"));
-
-    // Modals fèmen
-    document.querySelectorAll(".close-modal").forEach((b) => {
-      b.addEventListener("click", () => {
-        el("authModal").classList.add("hidden");
-        el("adminPinModal").classList.add("hidden");
-      });
-    });
-
-    // Auth tabs
-    el("openAuthBtn").addEventListener("click", () => {
-      el("authErr").classList.add("hidden");
-      el("authModal").classList.remove("hidden");
-    });
-
-    el("tabLogin").addEventListener("click", () => {
-      el("tabLogin").classList.add("active");
-      el("tabSignup").classList.remove("active");
-      el("loginForm").classList.remove("hidden");
-      el("signupForm").classList.add("hidden");
-      el("authErr").classList.add("hidden");
-    });
-
-    el("tabSignup").addEventListener("click", () => {
-      el("tabSignup").classList.add("active");
-      el("tabLogin").classList.remove("active");
-      el("signupForm").classList.remove("hidden");
-      el("loginForm").classList.add("hidden");
-      el("authErr").classList.add("hidden");
-    });
-
-    el("signupForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = el("signupEmail").value.trim().toLowerCase();
-      const p1 = el("signupPass1").value;
-      const p2 = el("signupPass2").value;
-
-      if (p1 !== p2) {
-        el("authErr").textContent = "2 modpas yo pa menm.";
-        el("authErr").classList.remove("hidden");
-        return;
-      }
-      if (users.some((u) => u.email === email)) {
-        el("authErr").textContent = "Kont sa a deja egziste.";
-        el("authErr").classList.remove("hidden");
-        return;
-      }
-
-      const passHash = await sha256(p1);
-      users.push({ email, passHash });
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      currentUser = { email };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      el("signupForm").reset();
-      el("authModal").classList.add("hidden");
-      syncAuthUI();
-    });
-
-    el("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = el("loginEmail").value.trim().toLowerCase();
-      const passHash = await sha256(el("loginPass").value);
-      const found = users.find((u) => u.email === email && u.passHash === passHash);
-
-      if (!found) {
-        el("authErr").textContent = "Imèl oswa modpas pa kòrèk.";
-        el("authErr").classList.remove("hidden");
-        return;
-      }
-
-      currentUser = { email };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      el("loginForm").reset();
-      el("authModal").classList.add("hidden");
-      syncAuthUI();
-    });
-
-    el("logoutBtn").addEventListener("click", () => {
-      currentUser = null;
-      isAdmin = false;
-      localStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem(ADMIN_KEY);
-      el("addPanel").classList.add("hidden");
-      el("contactPanel").classList.add("hidden");
-      syncAuthUI();
-      renderProducts();
-    });
-
-    // Admin PIN kache
-    el("openAdminPinBtn").addEventListener("click", () => {
-      if (isAdmin) {
-        isAdmin = false;
-        sessionStorage.removeItem(ADMIN_KEY);
-        el("addPanel").classList.add("hidden");
-        el("contactPanel").classList.add("hidden");
-        syncAuthUI();
-        renderProducts();
-        return;
-      }
-      el("adminPinErr").classList.add("hidden");
-      el("adminPinForm").reset();
-      el("adminPinModal").classList.remove("hidden");
-    });
-
-    el("adminPinForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const enteredHash = await sha256(el("adminPinInput").value.trim());
-      if (EXPECTED_ADMIN_HASH && enteredHash === EXPECTED_ADMIN_HASH) {
-        isAdmin = true;
-        sessionStorage.setItem(ADMIN_KEY, "1");
-        el("adminPinModal").classList.add("hidden");
-        syncAuthUI();
-        renderProducts();
-      } else {
-        el("adminPinErr").textContent = "Kòd admin pa kòrèk.";
-        el("adminPinErr").classList.remove("hidden");
-      }
-    });
-
-    // Kontwòl admin
-    el("toggleFormBtn").addEventListener("click", () => {
-      if (!isAdmin) return;
-      el("addPanel").classList.toggle("hidden");
-    });
-    el("cancelFormBtn").addEventListener("click", () => {
-      el("addPanel").classList.add("hidden");
-      el("productForm").reset();
-      uploadedImageDataUrl = "";
-    });
-    el("toggleContactBtn").addEventListener("click", () => {
-      if (!isAdmin) return;
-      el("contactPanel").classList.toggle("hidden");
-    });
-
-    el("saveContactBtn").addEventListener("click", () => {
-      if (!isAdmin) return;
-      contact = {
-        shopName: el("shopNameInput").value.trim() || "Boutik Mwen",
-        whatsapp: el("waInput").value.trim(),
-        phone: el("phoneInput").value.trim(),
-        email: el("emailInput").value.trim()
-      };
-      saveState();
-      renderContact();
-      renderProducts();
-      el("contactPanel").classList.add("hidden");
-    });
-
-    el("pImgFile").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { uploadedImageDataUrl = String(reader.result || ""); };
-      reader.readAsDataURL(file);
-    });
-
-    el("productForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!isAdmin) return;
-      const title = el("pTitle").value.trim();
-      const price = el("pPrice").value.trim();
-      const desc = el("pDesc").value.trim();
-      const url = el("pImgUrl").value.trim();
-      if (!title || !price) return;
-
-      products.unshift({
-        id: crypto.randomUUID(),
-        title,
-        price,
-        desc,
-        image: uploadedImageDataUrl || url
-      });
-
-      saveState();
-      renderProducts();
-      el("productForm").reset();
-      uploadedImageDataUrl = "";
-      el("addPanel").classList.add("hidden");
-    });
-
-    el("productsGrid").addEventListener("click", (e) => {
-      if (!isAdmin) return;
-      const btn = e.target.closest("[data-delete]");
-      if (!btn) return;
-      const id = btn.getAttribute("data-delete");
-      if (!confirm("Ou sèten ou vle efase pwodwi sa a?")) return;
-      products = products.filter((p) => p.id !== id);
-      saveState();
-      renderProducts();
-    });
-
-    el("searchInput").addEventListener("input", renderProducts);
-
-    el("exportBtn").addEventListener("click", () => {
-      if (!isAdmin) return;
-      const blob = new Blob([JSON.stringify({ contact, products }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "boutik-pwodwi.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-
-    el("importFile").addEventListener("change", (e) => {
-      if (!isAdmin) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(String(reader.result || "{}"));
-          if (data.contact) contact = { ...defaultContact, ...data.contact };
-          if (Array.isArray(data.products)) products = data.products;
-          saveState();
-          renderContact();
-          renderProducts();
-          alert("Enpòtasyon reyisi.");
-        } catch {
-          alert("Fichye JSON pa valid.");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    syncAuthUI();
-    renderContact();
-    renderProducts();
   <script src="./app.js"></script>
 </body>
 </html>
